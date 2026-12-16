@@ -1,0 +1,21 @@
+[package]
+name = "rulepin-node"
+description = "Node.js binding for Rulepin."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+rulepin.workspace = true
+napi = { version = "3", default-features = false, features = ["napi4"] }
+napi-derive = "3"
+serde_json.workspace = true
+
+[build-dependencies]
+napi-build = "2"

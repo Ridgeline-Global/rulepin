@@ -1,0 +1,12 @@
+{
+  "name": "rulepin-workspace",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "demo": "pnpm --filter rulepin-example-anchor demo",
+    "build": "pnpm --filter rulepin build",
+    "test": "pnpm --filter rulepin test",
+    "typecheck": "pnpm --filter rulepin typecheck && pnpm --filter rulepin-example-anchor typecheck",
+    "example": "pnpm --filter rulepin-example-anchor start"
+  }
+}

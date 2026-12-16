@@ -1,0 +1,9 @@
+target/
+node_modules/
+dist/
+*.node
+packages/node/binding.cjs
+packages/node/binding.d.cts
+*.tgz
+*.tsbuildinfo
+.DS_Store

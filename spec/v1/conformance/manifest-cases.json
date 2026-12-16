@@ -1,0 +1,838 @@
+{
+  "description": "Manifest conformance cases for Rulepin spec version 1. An implementation accepts a manifest exactly when `valid` is true. `schemaValid`, when present, says that manifest.schema.json alone gives a different answer. See ../README.md.",
+  "cases": [
+    {
+      "name": "the smallest manifest",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "every policy type, with titles and descriptions",
+      "manifest": {
+        "$schema": "https://raw.githubusercontent.com/ridgeline-global/rulepin/main/spec/v1/manifest.schema.json",
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean",
+            "title": "Send telemetry",
+            "description": "Whether usage data is sent."
+          },
+          "mode": {
+            "type": "enum",
+            "values": [
+              "open",
+              "approval-required"
+            ]
+          },
+          "homepage": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "timeout": {
+            "type": "integer"
+          },
+          "allowedHosts": {
+            "type": "list"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "platform overrides",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "platforms": {
+          "macos": {
+            "domain": "com.example.app.managed",
+            "file": "/Library/Application Support/App/policy.json"
+          },
+          "windows": {
+            "key": "SOFTWARE\\Policies\\Example\\App"
+          },
+          "linux": {
+            "file": "/etc/app/policy.json"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "a vendor with spaces and punctuation",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example Corp, Inc"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "name": "another manifest version",
+      "manifest": {
+        "rulepin": 2,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a missing version",
+      "manifest": {
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a missing application",
+      "manifest": {
+        "rulepin": 1,
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a missing vendor",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an unknown top-level key",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "settings": {}
+      },
+      "valid": false
+    },
+    {
+      "name": "an unknown application key",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example",
+          "version": "1.0"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an id that is not reverse-DNS",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an id with an empty segment",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com..app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an id with a space",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.my app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a name with a backslash",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "My\\App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a vendor with a slash",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "A/B"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an empty name",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a name with a trailing space",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App ",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "no policies",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {}
+      },
+      "valid": false
+    },
+    {
+      "name": "a policy name with an underscore",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "allow_hosts": {
+            "type": "list"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a policy name starting with a digit",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "2fa": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "the reserved name Defaults",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "Defaults": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false,
+      "schemaValid": true
+    },
+    {
+      "name": "the reserved name in another case",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "defaults": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false,
+      "schemaValid": true
+    },
+    {
+      "name": "a name starting with Payload",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "PayloadUUID": {
+            "type": "string"
+          }
+        }
+      },
+      "valid": false,
+      "schemaValid": true
+    },
+    {
+      "name": "policy names that differ only by case",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          },
+          "Telemetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "valid": false,
+      "schemaValid": true
+    },
+    {
+      "name": "an unknown policy type",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "number"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a policy without a type",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "title": "A"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an unknown policy key",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an enum without values",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "enum"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an enum with no values",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "enum",
+            "values": []
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an enum with a repeated value",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "enum",
+            "values": [
+              "x",
+              "x"
+            ]
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an enum with an empty value",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "enum",
+            "values": [
+              ""
+            ]
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an enum with a non-string value",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "enum",
+            "values": [
+              1
+            ]
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "values on a boolean",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "boolean",
+            "values": [
+              "x"
+            ]
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a minimum on a string",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "string",
+            "minimum": 1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a minimum above the maximum",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 1
+          }
+        }
+      },
+      "valid": false,
+      "schemaValid": true
+    },
+    {
+      "name": "a negative minimum",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "integer",
+            "minimum": -1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a maximum beyond 32 bits",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "integer",
+            "maximum": 4294967296
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a blank title",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "a": {
+            "type": "boolean",
+            "title": " "
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a Windows key outside SOFTWARE\\Policies",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "platforms": {
+          "windows": {
+            "key": "SOFTWARE\\Example\\App"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a Windows key with no application segment",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "platforms": {
+          "windows": {
+            "key": "SOFTWARE\\Policies\\Example"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a Windows key under Microsoft",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "platforms": {
+          "windows": {
+            "key": "SOFTWARE\\Policies\\Microsoft\\App"
+          }
+        }
+      },
+      "valid": false,
+      "schemaValid": true
+    },
+    {
+      "name": "a relative Linux file",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "platforms": {
+          "linux": {
+            "file": "etc/app/policy.json"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "a macOS file that is a directory",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "platforms": {
+          "macos": {
+            "file": "/Library/App/"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "an unknown platform",
+      "manifest": {
+        "rulepin": 1,
+        "application": {
+          "id": "com.example.app",
+          "name": "App",
+          "vendor": "Example"
+        },
+        "policies": {
+          "telemetry": {
+            "type": "boolean"
+          }
+        },
+        "platforms": {
+          "freebsd": {}
+        }
+      },
+      "valid": false
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test -p rulepin -p rulepin-cli
+
+      - name: An unconfigured machine is unmanaged
+        shell: bash
+        run: cargo run -q -p rulepin-cli -- inspect examples/anchor/rulepin.json | tee out.txt && grep -q "unmanaged" out.txt
+
+      - name: "Linux: a root-owned /etc file is read; a world-writable one is refused"
+        if: runner.os == 'Linux'
+        run: |
+          sudo install -D -o root -g root -m 644 examples/anchor/admin/linux/policy.json /etc/anchor/policy.json
+          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt
+          grep -q "managed by file /etc/anchor/policy.json" out.txt
+          grep -q "enableAgentBrowserAccess  locked   false" out.txt
+          sudo chmod 666 /etc/anchor/policy.json
+          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt || true
+          grep -q "error (untrusted)" out.txt
+
+      - name: "Windows: the generated .reg file is read; an unknown value is refused"
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          reg import 'examples\anchor\admin\windows\Anchor.reg'
+          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt
+          grep -q "managed by registry key" out.txt
+          grep -q "enableAgentBrowserAccess  locked   false" out.txt
+          grep -q "defaultRuntimeMode        default" out.txt
+          MSYS_NO_PATHCONV=1 reg add 'HKLM\SOFTWARE\Policies\Ridgeline\Anchor' /v Bogus /t REG_DWORD /d 1 /f
+          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt || true
+          grep -q "error (invalid)" out.txt
+
+      - name: "macOS: forced preferences are read"
+        if: runner.os == 'macOS'
+        run: |
+          plutil -extract PayloadContent.0 xml1 -o payload.plist examples/anchor/admin/macos/com.ridgelineapplied.anchor.mobileconfig
+          sudo mkdir -p "/Library/Managed Preferences"
+          sudo install -o root -g wheel -m 644 payload.plist "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist"
+          sudo killall cfprefsd || true
+          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt
+          grep -q "managed by managed preferences domain" out.txt
+          grep -q "enableAgentBrowserAccess  locked   false" out.txt
+          grep -q "defaultRuntimeMode        default" out.txt
+
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: The example runs against the built package
+        shell: bash
+        run: |
+          pnpm example | tee out.txt && grep -q "status: unmanaged" out.txt
+          pnpm --filter rulepin-example-anchor demo | tee out.txt && grep -q "enableAgentBrowserAccess: false (policy: locked" out.txt
+
+  prebuilds:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-latest, target: aarch64-pc-windows-msvc }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter rulepin build:native --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bindings-${{ matrix.target }}
+          path: packages/node/rulepin.*.node
+          if-no-files-found: error

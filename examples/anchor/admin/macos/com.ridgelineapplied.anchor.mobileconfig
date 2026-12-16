@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Anchor policy settings</string>
+			<key>PayloadIdentifier</key>
+			<string>com.ridgelineapplied.anchor.policy.settings</string>
+			<key>PayloadType</key>
+			<string>com.ridgelineapplied.anchor</string>
+			<key>PayloadUUID</key>
+			<string>05577996-E258-597C-8B30-AF22C3DE385F</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>enableAgentBrowserAccess</key>
+			<false/>
+			<key>organization</key>
+			<string>Example Corp</string>
+			<key>Defaults</key>
+			<dict>
+				<key>defaultRuntimeMode</key>
+				<string>approval-required</string>
+			</dict>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Organization policy for Anchor.</string>
+	<key>PayloadDisplayName</key>
+	<string>Anchor policy</string>
+	<key>PayloadIdentifier</key>
+	<string>com.ridgelineapplied.anchor.policy</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>1C573988-97A5-5B0F-A277-1A01FBC99A3C</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

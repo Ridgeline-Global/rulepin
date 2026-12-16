@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anchor policy",
+  "type": "object",
+  "required": [
+    "rulepin"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "rulepin": {
+      "const": 1
+    },
+    "locked": {
+      "type": "object",
+      "description": "Values the organization requires. Users cannot change them.",
+      "additionalProperties": false,
+      "properties": {
+        "defaultRuntimeMode": {
+          "type": "string",
+          "title": "Default runtime mode",
+          "description": "The runtime mode new threads start in."
+        },
+        "enableAgentBrowserAccess": {
+          "type": "boolean",
+          "title": "Agent browser access",
+          "description": "Whether agents may use the built-in browser."
+        },
+        "organization": {
+          "type": "string",
+          "title": "Organization name",
+          "description": "Shown where Anchor says a setting is managed."
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "description": "Values the organization suggests. A user's own choice wins. Do not repeat a policy that is locked.",
+      "additionalProperties": false,
+      "properties": {
+        "defaultRuntimeMode": {
+          "type": "string",
+          "title": "Default runtime mode",
+          "description": "The runtime mode new threads start in."
+        },
+        "enableAgentBrowserAccess": {
+          "type": "boolean",
+          "title": "Agent browser access",
+          "description": "Whether agents may use the built-in browser."
+        },
+        "organization": {
+          "type": "string",
+          "title": "Organization name",
+          "description": "Shown where Anchor says a setting is managed."
+        }
+      }
+    }
+  }
+}

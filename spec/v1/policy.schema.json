@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ridgeline-global/rulepin/main/spec/v1/policy.schema.json",
+  "title": "Rulepin policy document, version 1",
+  "description": "What an organization requires of one application. This is the content of the Linux policy file. Which names and values are accepted depends on the application's manifest; `rulepin generate` writes a schema for one application.",
+  "type": "object",
+  "required": ["rulepin"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "rulepin": { "const": 1, "description": "Policy document format version." },
+    "locked": {
+      "$ref": "#/$defs/values",
+      "description": "Values the organization requires. Users cannot change them."
+    },
+    "defaults": {
+      "$ref": "#/$defs/values",
+      "description": "Values the organization suggests. A user's own choice wins. A policy must not appear in both locked and defaults."
+    }
+  },
+  "$defs": {
+    "values": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9]{0,63}$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "boolean" },
+          { "type": "string" },
+          { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          { "type": "array", "items": { "type": "string" } }
+        ]
+      }
+    }
+  }
+}

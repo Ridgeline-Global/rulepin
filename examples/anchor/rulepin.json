@@ -1,0 +1,30 @@
+{
+  "$schema": "../../spec/v1/manifest.schema.json",
+  "rulepin": 1,
+  "application": {
+    "id": "com.ridgelineapplied.anchor",
+    "name": "Anchor",
+    "vendor": "Ridgeline"
+  },
+  "policies": {
+    "defaultRuntimeMode": {
+      "type": "string",
+      "title": "Default runtime mode",
+      "description": "The runtime mode new threads start in."
+    },
+    "enableAgentBrowserAccess": {
+      "type": "boolean",
+      "title": "Agent browser access",
+      "description": "Whether agents may use the built-in browser."
+    },
+    "organization": {
+      "type": "string",
+      "title": "Organization name",
+      "description": "Shown where Anchor says a setting is managed."
+    }
+  },
+  "platforms": {
+    "macos": { "file": "/Library/Application Support/Anchor/policy.json" },
+    "linux": { "file": "/etc/anchor/policy.json" }
+  }
+}

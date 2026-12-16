@@ -1,0 +1,10 @@
+{
+  "rulepin": 1,
+  "locked": {
+    "enableAgentBrowserAccess": false,
+    "organization": "Example Corp"
+  },
+  "defaults": {
+    "defaultRuntimeMode": "approval-required"
+  }
+}

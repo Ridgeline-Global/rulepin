@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["crates/rulepin", "crates/rulepin-cli", "packages/node"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/ridgeline-global/rulepin"
+
+[workspace.dependencies]
+rulepin = { path = "crates/rulepin", version = "0.1.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+strip = "symbols"

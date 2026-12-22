@@ -22,7 +22,7 @@ To check the Windows code from another platform:
 
 ```sh
 rustup target add x86_64-pc-windows-msvc
-cargo check -p rulepin -p rulepin-cli --tests --target x86_64-pc-windows-msvc
+cargo clippy -p rulepin -p rulepin-cli --all-targets --target x86_64-pc-windows-msvc -- -D warnings
 ```
 
 ## Changing what is read

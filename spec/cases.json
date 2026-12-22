@@ -1,0 +1,1772 @@
+{
+  "manifest": {
+    "rulepin": 2,
+    "application": {
+      "name": "Anchor",
+      "id": "com.ridgelineapplied.anchor",
+      "command": "anchor"
+    },
+    "locations": {
+      "macos": {
+        "profile": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+        "file": "/Library/Application Support/Anchor/policy.json"
+      },
+      "windows": {
+        "key": "SOFTWARE\\Policies\\Ridgeline\\Anchor",
+        "file": "C:\\Program Files\\Anchor\\policy.json"
+      },
+      "linux": {
+        "file": "/etc/anchor/policy.json"
+      }
+    },
+    "groupPolicy": {
+      "values": {
+        "Organization": {
+          "type": "string",
+          "path": [
+            "organization"
+          ]
+        },
+        "SupportUrl": {
+          "type": "string",
+          "path": [
+            "supportUrl"
+          ]
+        },
+        "Settings": {
+          "type": "json",
+          "path": [
+            "settings"
+          ]
+        },
+        "MaxRuntimeMode": {
+          "type": "string",
+          "path": [
+            "limits",
+            "maxRuntimeMode"
+          ]
+        },
+        "Telemetry": {
+          "type": "boolean",
+          "path": [
+            "limits",
+            "telemetry"
+          ]
+        },
+        "UpdatesMode": {
+          "type": "string",
+          "path": [
+            "limits",
+            "updates",
+            "mode"
+          ]
+        },
+        "UpdatesFeedUrl": {
+          "type": "string",
+          "path": [
+            "limits",
+            "updates",
+            "feedUrl"
+          ]
+        },
+        "AllowNightly": {
+          "type": "boolean",
+          "path": [
+            "limits",
+            "updates",
+            "allowNightly"
+          ]
+        }
+      },
+      "lists": {
+        "Clients": {
+          "path": [
+            "limits",
+            "clients"
+          ],
+          "names": [
+            "desktop",
+            "local-browser",
+            "remote"
+          ]
+        },
+        "AllowedDrivers": {
+          "path": [
+            "limits",
+            "providers",
+            "allowedDrivers"
+          ],
+          "names": [
+            "codex",
+            "claudeAgent"
+          ]
+        }
+      },
+      "groups": {
+        "Clients": [
+          "limits",
+          "clients"
+        ],
+        "AllowedDrivers": [
+          "limits",
+          "providers",
+          "allowedDrivers"
+        ],
+        "Updates": [
+          "limits",
+          "updates"
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "darwin: nothing deployed is no policy",
+      "platform": "darwin",
+      "snapshot": {},
+      "expect": {
+        "sources": []
+      }
+    },
+    {
+      "name": "win32: nothing deployed is no policy",
+      "platform": "win32",
+      "snapshot": {},
+      "expect": {
+        "sources": []
+      }
+    },
+    {
+      "name": "linux: nothing deployed is no policy",
+      "platform": "linux",
+      "snapshot": {},
+      "expect": {
+        "sources": []
+      }
+    },
+    {
+      "name": "freebsd: nothing deployed is no policy",
+      "platform": "freebsd",
+      "snapshot": {},
+      "expect": {
+        "sources": []
+      }
+    },
+    {
+      "name": "darwin: a policy file is returned as written",
+      "platform": "darwin",
+      "snapshot": {
+        "files": {
+          "/Library/Application Support/Anchor/policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Application Support/Anchor/policy.json",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "win32: a policy file is returned as written",
+      "platform": "win32",
+      "snapshot": {
+        "files": {
+          "C:\\Program Files\\Anchor\\policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "C:\\Program Files\\Anchor\\policy.json",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "linux: a policy file is returned as written",
+      "platform": "linux",
+      "snapshot": {
+        "files": {
+          "/etc/anchor/policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/etc/anchor/policy.json",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "freebsd: a policy file is returned as written",
+      "platform": "freebsd",
+      "snapshot": {
+        "files": {
+          "/etc/anchor/policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/etc/anchor/policy.json",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a file that is not JSON is returned as written, for Anchor to refuse",
+      "platform": "linux",
+      "snapshot": {
+        "files": {
+          "/etc/anchor/policy.json": "{ not json"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/etc/anchor/policy.json",
+            "text": "{ not json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an empty file is not the same as no file",
+      "platform": "linux",
+      "snapshot": {
+        "files": {
+          "/etc/anchor/policy.json": ""
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/etc/anchor/policy.json",
+            "text": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a file that cannot be read is a failure",
+      "platform": "linux",
+      "snapshot": {
+        "files": {
+          "/etc/anchor/policy.json": null
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "/etc/anchor/policy.json",
+            "reason": "the file cannot be read"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Linux ignores another platform's locations",
+      "platform": "linux",
+      "snapshot": {
+        "files": {
+          "/Library/Application Support/Anchor/policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        },
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "schemaVersion": 1,
+            "organization": "Example Corp"
+          }
+        }
+      },
+      "expect": {
+        "sources": []
+      }
+    },
+    {
+      "name": "a profile holds the policy's keys",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "schemaVersion": 1,
+            "organization": "Example Corp"
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Example Corp"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys macOS adds beside the profile's own are dropped",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "schemaVersion": 1,
+            "organization": "Example Corp",
+            "PayloadUUID": "e8c7f49b",
+            "_manualProfile": true
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Example Corp"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an MCX profile is unwrapped",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "PayloadUUID": "x",
+            "Forced": [
+              {
+                "mcx_preference_settings": {
+                  "schemaVersion": 1,
+                  "organization": "Example Corp",
+                  "PayloadUUID": "y"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Example Corp"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys beside the MCX wrapper are kept, for Anchor to refuse",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "Forced": [
+              {
+                "mcx_preference_settings": {
+                  "schemaVersion": 1,
+                  "organization": "Example Corp"
+                }
+              }
+            ],
+            "limits": {
+              "telemetry": false
+            }
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "Forced": [
+                {
+                  "mcx_preference_settings": {
+                    "schemaVersion": 1,
+                    "organization": "Example Corp"
+                  }
+                }
+              ],
+              "limits": {
+                "telemetry": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "two MCX entries are kept, for Anchor to refuse",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "Forced": [
+              {
+                "mcx_preference_settings": {
+                  "schemaVersion": 1,
+                  "organization": "Example Corp"
+                }
+              },
+              {
+                "mcx_preference_settings": {
+                  "schemaVersion": 1,
+                  "organization": "Example Corp"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "Forced": [
+                {
+                  "mcx_preference_settings": {
+                    "schemaVersion": 1,
+                    "organization": "Example Corp"
+                  }
+                },
+                {
+                  "mcx_preference_settings": {
+                    "schemaVersion": 1,
+                    "organization": "Example Corp"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys beside MCX settings are kept, for Anchor to refuse",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "Forced": [
+              {
+                "mcx_preference_settings": {
+                  "schemaVersion": 1,
+                  "organization": "Example Corp"
+                },
+                "mcx_data_timestamp": 1
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "Forced": [
+                {
+                  "mcx_preference_settings": {
+                    "schemaVersion": 1,
+                    "organization": "Example Corp"
+                  },
+                  "mcx_data_timestamp": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown key in a profile is kept, for Anchor to refuse",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "schemaVersion": 1,
+            "organization": "Example Corp",
+            "limit": {}
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Example Corp",
+              "limit": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a profile that cannot be read is a failure",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": null
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "reason": "the profile cannot be read"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a profile that cannot be read is reported before the file",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": null
+        },
+        "files": {
+          "/Library/Application Support/Anchor/policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "reason": "the profile cannot be read"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a profile and a file conflict",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "schemaVersion": 1,
+            "organization": "Example Corp"
+          }
+        },
+        "files": {
+          "/Library/Application Support/Anchor/policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Example Corp"
+            }
+          },
+          {
+            "source": "/Library/Application Support/Anchor/policy.json",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ],
+        "conflict": {
+          "path": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+          "reason": "a policy file at /Library/Application Support/Anchor/policy.json also exists; deploy the policy one way"
+        }
+      }
+    },
+    {
+      "name": "a mistake in the file is there to report before the conflict",
+      "platform": "darwin",
+      "snapshot": {
+        "propertyLists": {
+          "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist": {
+            "schemaVersion": 1,
+            "organization": "Example Corp"
+          }
+        },
+        "files": {
+          "/Library/Application Support/Anchor/policy.json": "{"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Example Corp"
+            }
+          },
+          {
+            "source": "/Library/Application Support/Anchor/policy.json",
+            "text": "{"
+          }
+        ],
+        "conflict": {
+          "path": "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist",
+          "reason": "a policy file at /Library/Application Support/Anchor/policy.json also exists; deploy the policy one way"
+        }
+      }
+    },
+    {
+      "name": "a Policy value is returned as written",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "REG_SZ",
+                "data": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the Policy value's name ignores case",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "policy",
+                "type": "REG_SZ",
+                "data": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Policy value and a file conflict",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "REG_SZ",
+                "data": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+              }
+            ],
+            "subkeys": []
+          }
+        },
+        "files": {
+          "C:\\Program Files\\Anchor\\policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          },
+          {
+            "source": "C:\\Program Files\\Anchor\\policy.json",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ],
+        "conflict": {
+          "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+          "reason": "a policy file at C:\\Program Files\\Anchor\\policy.json also exists; deploy the policy one way"
+        }
+      }
+    },
+    {
+      "name": "a registry that cannot be read is a failure",
+      "platform": "win32",
+      "snapshot": {
+        "registryFailure": {
+          "code": 5
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "the registry cannot be read (Windows error 5)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a registry that cannot be read is a failure beside a file too",
+      "platform": "win32",
+      "snapshot": {
+        "registryFailure": {
+          "code": 5
+        },
+        "files": {
+          "C:\\Program Files\\Anchor\\policy.json": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "the registry cannot be read (Windows error 5)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Policy value must be a string",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "other"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "its Policy value is not a string (REG_SZ)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Policy value that is not JSON is returned, for Anchor to refuse",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "REG_SZ",
+                "data": "{ not json"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "text": "{ not json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Policy value beside a Group Policy value is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "REG_SZ",
+                "data": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+              },
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Example"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "it holds both a Policy value and Group Policy settings; deploy the policy one way"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Policy value beside a filled list is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "REG_SZ",
+                "data": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+              }
+            ],
+            "subkeys": [
+              "Clients"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [
+              {
+                "name": "desktop",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "it holds both a Policy value and Group Policy settings; deploy the policy one way"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Policy value beside an unknown subkey with subkeys is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "REG_SZ",
+                "data": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+              }
+            ],
+            "subkeys": [
+              "Other"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Other": {
+            "values": [],
+            "subkeys": [
+              "x"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "it holds both a Policy value and Group Policy settings; deploy the policy one way"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an empty list subkey left behind does not count",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Policy",
+                "type": "REG_SZ",
+                "data": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+              }
+            ],
+            "subkeys": [
+              "Clients"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "text": "{\"schemaVersion\":1,\"organization\":\"Example Corp\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Group Policy values form a document",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "SupportUrl",
+                "type": "REG_SZ",
+                "data": ""
+              },
+              {
+                "name": "maxRuntimeMode",
+                "type": "REG_SZ",
+                "data": "auto-accept-edits"
+              },
+              {
+                "name": "Telemetry",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "Settings",
+                "type": "REG_SZ",
+                "data": "{\"enableAgentBrowserAccess\": {\"value\": false, \"locked\": true}}"
+              },
+              {
+                "name": "UpdatesMode",
+                "type": "REG_SZ",
+                "data": "off"
+              },
+              {
+                "name": "AllowNightly",
+                "type": "REG_DWORD",
+                "data": 1
+              },
+              {
+                "name": "Updates",
+                "type": "REG_DWORD",
+                "data": 1
+              },
+              {
+                "name": "Clients",
+                "type": "REG_DWORD",
+                "data": 1
+              },
+              {
+                "name": "AllowedDrivers",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": [
+              "clients",
+              "AllowedDrivers"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\clients": {
+            "values": [
+              {
+                "name": "Desktop",
+                "type": "REG_DWORD",
+                "data": 1
+              },
+              {
+                "name": "LOCAL-BROWSER",
+                "type": "REG_DWORD",
+                "data": 1
+              },
+              {
+                "name": "REMOTE",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": []
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\AllowedDrivers": {
+            "values": [
+              {
+                "name": "Codex",
+                "type": "REG_DWORD",
+                "data": 1
+              },
+              {
+                "name": "CLAUDEAGENT",
+                "type": "REG_DWORD",
+                "data": 1
+              },
+              {
+                "name": "UnknownDriver",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Société 日本 ✓",
+              "limits": {
+                "maxRuntimeMode": "auto-accept-edits",
+                "telemetry": false,
+                "updates": {
+                  "mode": "off",
+                  "allowNightly": true
+                },
+                "clients": [
+                  "desktop",
+                  "local-browser",
+                  "remote"
+                ],
+                "providers": {
+                  "allowedDrivers": [
+                    "codex",
+                    "claudeAgent",
+                    "UnknownDriver"
+                  ]
+                }
+              },
+              "settings": {
+                "enableAgentBrowserAccess": {
+                  "value": false,
+                  "locked": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a disabled policy's leftovers restrict nothing",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Clients",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "AllowedDrivers",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "Updates",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "AllowNightly",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "Telemetry",
+                "type": "REG_DWORD",
+                "data": 0
+              }
+            ],
+            "subkeys": [
+              "Clients",
+              "AllowedDrivers"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [
+              {
+                "name": "desktop",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "local-browser",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "remote",
+                "type": "REG_DWORD",
+                "data": 0
+              }
+            ],
+            "subkeys": []
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\AllowedDrivers": {
+            "values": [
+              {
+                "name": "codex",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "claudeAgent",
+                "type": "REG_DWORD",
+                "data": 0
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Société 日本 ✓",
+              "limits": {
+                "telemetry": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "only disabled policies is no policy",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "AllowedDrivers",
+                "type": "REG_DWORD",
+                "data": 0
+              }
+            ],
+            "subkeys": [
+              "AllowedDrivers"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\AllowedDrivers": {
+            "values": [
+              {
+                "name": "codex",
+                "type": "REG_DWORD",
+                "data": 0
+              },
+              {
+                "name": "claudeAgent",
+                "type": "REG_DWORD",
+                "data": 0
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": []
+      }
+    },
+    {
+      "name": "an empty policy key is no policy",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": []
+      }
+    },
+    {
+      "name": "an enabled list with nothing checked is an empty list, for Anchor to refuse",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Clients",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": [
+              "Clients"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [
+              {
+                "name": "desktop",
+                "type": "REG_DWORD",
+                "data": 0
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Société 日本 ✓",
+              "limits": {
+                "clients": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a list without its own switch still counts",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              }
+            ],
+            "subkeys": [
+              "Clients"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [
+              {
+                "name": "desktop",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Société 日本 ✓",
+              "limits": {
+                "clients": [
+                  "desktop"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "JSON keeps the order it was written in",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Settings",
+                "type": "REG_SZ",
+                "data": "{\"zeta\":{\"value\":1.5,\"locked\":true},\"alpha\":{\"value\":null,\"locked\":false}}"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Société 日本 ✓",
+              "settings": {
+                "zeta": {
+                  "value": 1.5,
+                  "locked": true
+                },
+                "alpha": {
+                  "value": null,
+                  "locked": false
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a switch must be 0 or 1",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Telemetry",
+                "type": "REG_DWORD",
+                "data": 2
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Telemetry must be a DWORD of 0 or 1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a switch must be a DWORD",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Telemetry",
+                "type": "REG_SZ",
+                "data": "0"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Telemetry must be a DWORD of 0 or 1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown value is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "MaxMode",
+                "type": "REG_SZ",
+                "data": "auto"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "MaxMode is not an Anchor policy value"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown subkey is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              }
+            ],
+            "subkeys": [
+              "Other"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Other": {
+            "values": [
+              {
+                "name": "x",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Other is not an Anchor policy key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a subkey of a list is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Clients",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": [
+              "Clients"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [],
+            "subkeys": [
+              "Nested"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Clients\\Nested is not an Anchor policy key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Settings must be JSON",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Settings",
+                "type": "REG_SZ",
+                "data": "{"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Settings is not valid JSON"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a list's own switch must be 0 or 1",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Clients",
+                "type": "REG_DWORD",
+                "data": 2
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Clients must be a DWORD of 0 or 1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a list entry must be a switch",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Clients",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": [
+              "Clients"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [
+              {
+                "name": "desktop",
+                "type": "REG_DWORD",
+                "data": 2
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Clients\\desktop must be a DWORD of 0 or 1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Organization must be a string",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Organization must be a string (REG_SZ)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an expandable string is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "other"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "Organization must be a string (REG_SZ)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a policy without Organization is refused",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "MaxRuntimeMode",
+                "type": "REG_SZ",
+                "data": "auto-accept-edits"
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "path": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "reason": "set the Organization policy whenever another Anchor policy is set"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown list entry is kept, for Anchor to refuse",
+      "platform": "win32",
+      "snapshot": {
+        "registry": {
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor": {
+            "values": [
+              {
+                "name": "Organization",
+                "type": "REG_SZ",
+                "data": "Société 日本 ✓"
+              },
+              {
+                "name": "Clients",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": [
+              "Clients"
+            ]
+          },
+          "SOFTWARE\\Policies\\Ridgeline\\Anchor\\Clients": {
+            "values": [
+              {
+                "name": "UnknownClient",
+                "type": "REG_DWORD",
+                "data": 1
+              }
+            ],
+            "subkeys": []
+          }
+        }
+      },
+      "expect": {
+        "sources": [
+          {
+            "source": "HKLM\\SOFTWARE\\Policies\\Ridgeline\\Anchor",
+            "document": {
+              "schemaVersion": 1,
+              "organization": "Société 日本 ✓",
+              "limits": {
+                "clients": [
+                  "UnknownClient"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

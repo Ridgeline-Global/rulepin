@@ -1,6 +1,6 @@
 [package]
 name = "rulepin"
-description = "Read organization-managed policy for a desktop app at startup: macOS forced preferences, Windows HKLM policy, and a root-owned JSON file on Linux. Fails closed."
+description = "Find and read the policy an administrator deployed for Anchor: macOS configuration profiles, Windows Group Policy, and policy files. Generates the administrator documentation."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,19 +10,15 @@ keywords = ["mdm", "group-policy", "policy", "enterprise", "desktop"]
 categories = ["config", "os"]
 
 [dependencies]
+indexmap = { version = "2", features = ["serde"] }
 serde.workspace = true
 serde_json.workspace = true
 
-[target.'cfg(unix)'.dependencies]
-libc = "0.2"
-
 [target.'cfg(target_os = "macos")'.dependencies]
 core-foundation = "0.10"
-core-foundation-sys = "0.8"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56"
 
 [dev-dependencies]
-jsonschema = { version = "0.66", default-features = false }
 tempfile = "3"

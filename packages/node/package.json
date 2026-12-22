@@ -1,23 +1,37 @@
 {
   "name": "rulepin",
-  "version": "0.1.0",
-  "description": "Read organization-managed policy for a desktop app at startup: macOS forced preferences, Windows Group Policy, and a root-owned JSON file on Linux. Fails closed.",
+  "version": "0.2.0",
+  "description": "Find and read the policy an administrator deployed for Anchor: macOS configuration profiles, Windows Group Policy, and policy files. Generates the administrator documentation.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ridgeline-global/rulepin.git",
     "directory": "packages/node"
   },
-  "keywords": ["mdm", "group-policy", "managed-preferences", "enterprise", "electron", "policy"],
+  "keywords": [
+    "mdm",
+    "group-policy",
+    "managed-preferences",
+    "enterprise",
+    "electron",
+    "policy"
+  ],
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./cases.json": "./cases.json"
   },
   "types": "./dist/index.d.ts",
-  "files": ["dist", "binding.cjs", "binding.d.cts", "*.node"],
+  "files": [
+    "dist",
+    "binding.cjs",
+    "binding.d.cts",
+    "cases.json",
+    "*.node"
+  ],
   "engines": {
     "node": ">=20"
   },
@@ -35,9 +49,10 @@
   "scripts": {
     "build:native": "napi build --platform --release --js binding.cjs --dts binding.d.cts",
     "build:ts": "tsc -p tsconfig.json",
-    "build": "pnpm build:native && pnpm build:ts",
+    "build": "pnpm build:native && pnpm build:ts && pnpm build:cases",
     "typecheck": "tsc -p tsconfig.check.json",
-    "test": "node --test \"test/*.test.ts\""
+    "test": "node --test \"test/*.test.ts\"",
+    "build:cases": "node -e \"fs.copyFileSync('../../spec/cases.json', 'cases.json')\""
   },
   "devDependencies": {
     "@napi-rs/cli": "^3.12.0",

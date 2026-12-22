@@ -28,45 +28,53 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test -p rulepin -p rulepin-cli
 
-      - name: An unconfigured machine is unmanaged
+      - name: A machine without a policy has no sources
         shell: bash
-        run: cargo run -q -p rulepin-cli -- inspect examples/anchor/rulepin.json | tee out.txt && grep -q "unmanaged" out.txt
+        run: |
+          node -e 'const s=require("./spec/cases.json");require("fs").writeFileSync("rulepin.json",JSON.stringify(s.manifest))'
+          cargo run -q -p rulepin-cli -- read rulepin.json | tee out.txt
+          grep -q '"sources": \[\]' out.txt
 
-      - name: "Linux: a root-owned /etc file is read; a world-writable one is refused"
+      - name: "Linux: a policy file is read"
         if: runner.os == 'Linux'
         run: |
-          sudo install -D -o root -g root -m 644 examples/anchor/admin/linux/policy.json /etc/anchor/policy.json
-          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt
-          grep -q "managed by file /etc/anchor/policy.json" out.txt
-          grep -q "enableAgentBrowserAccess  locked   false" out.txt
-          sudo chmod 666 /etc/anchor/policy.json
-          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt || true
-          grep -q "error (untrusted)" out.txt
+          sudo mkdir -p /etc/anchor
+          echo '{"schemaVersion":1,"organization":"Example Corp"}' | sudo tee /etc/anchor/policy.json
+          target/debug/rulepin read rulepin.json | tee out.txt
+          grep -q "Example Corp" out.txt
 
-      - name: "Windows: the generated .reg file is read; an unknown value is refused"
+      - name: "Windows: Group Policy values are read; an unknown one is refused"
         if: runner.os == 'Windows'
-        shell: bash
+        shell: pwsh
         run: |
-          reg import 'examples\anchor\admin\windows\Anchor.reg'
-          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt
-          grep -q "managed by registry key" out.txt
-          grep -q "enableAgentBrowserAccess  locked   false" out.txt
-          grep -q "defaultRuntimeMode        default" out.txt
-          MSYS_NO_PATHCONV=1 reg add 'HKLM\SOFTWARE\Policies\Ridgeline\Anchor' /v Bogus /t REG_DWORD /d 1 /f
-          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt || true
-          grep -q "error (invalid)" out.txt
+          $key = "HKLM:\SOFTWARE\Policies\Ridgeline\Anchor"
+          New-Item -Path "$key\Clients" -Force | Out-Null
+          Set-ItemProperty -Path $key -Name Organization -Type String -Value "Example Corp"
+          Set-ItemProperty -Path $key -Name Telemetry -Type DWord -Value 0
+          Set-ItemProperty -Path $key -Name Clients -Type DWord -Value 1
+          Set-ItemProperty -Path "$key\Clients" -Name desktop -Type DWord -Value 1
+          $out = target/debug/rulepin.exe read rulepin.json | Out-String
+          $out
+          $document = ($out | ConvertFrom-Json).sources[0].document
+          if ($document.organization -ne "Example Corp") { throw "organization" }
+          if ($document.limits.telemetry -ne $false) { throw "telemetry" }
+          if ($document.limits.clients[0] -ne "desktop") { throw "clients" }
+          Set-ItemProperty -Path $key -Name Bogus -Type DWord -Value 1
+          $out = target/debug/rulepin.exe read rulepin.json | Out-String
+          $out
+          if ($out -notmatch "Bogus is not an Anchor policy value") { throw "unknown value" }
+          exit 0
 
-      - name: "macOS: forced preferences are read"
+      - name: "macOS: managed preferences are read"
         if: runner.os == 'macOS'
         run: |
-          plutil -extract PayloadContent.0 xml1 -o payload.plist examples/anchor/admin/macos/com.ridgelineapplied.anchor.mobileconfig
+          printf '<plist version="1.0"><dict><key>schemaVersion</key><integer>1</integer><key>organization</key><string>Example Corp</string><key>PayloadUUID</key><string>x</string></dict></plist>' > profile.plist
+          plutil -convert binary1 profile.plist
           sudo mkdir -p "/Library/Managed Preferences"
-          sudo install -o root -g wheel -m 644 payload.plist "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist"
-          sudo killall cfprefsd || true
-          target/debug/rulepin inspect examples/anchor/rulepin.json | tee out.txt
-          grep -q "managed by managed preferences domain" out.txt
-          grep -q "enableAgentBrowserAccess  locked   false" out.txt
-          grep -q "defaultRuntimeMode        default" out.txt
+          sudo cp profile.plist "/Library/Managed Preferences/com.ridgelineapplied.anchor.plist"
+          target/debug/rulepin read rulepin.json | tee out.txt
+          grep -q "Example Corp" out.txt
+          ! grep -q "PayloadUUID" out.txt
 
   node:
     strategy:
@@ -87,11 +95,6 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - name: The example runs against the built package
-        shell: bash
-        run: |
-          pnpm example | tee out.txt && grep -q "status: unmanaged" out.txt
-          pnpm --filter rulepin-example-anchor demo | tee out.txt && grep -q "enableAgentBrowserAccess: false (policy: locked" out.txt
 
   prebuilds:
     strategy:

@@ -1,6 +1,6 @@
 [package]
 name = "rulepin-cli"
-description = "Check Rulepin manifests and policies, inspect what a machine applies, and generate ADMX/ADML, macOS profiles and Linux policy files."
+description = "Generate Anchor's policy documentation and show the policy a machine holds."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,10 +16,7 @@ path = "src/main.rs"
 [dependencies]
 rulepin.workspace = true
 clap = { version = "4", features = ["derive"] }
-serde_json = { workspace = true, features = ["preserve_order"] }
-uuid = { version = "1", features = ["v5"] }
+serde_json.workspace = true
 
 [dev-dependencies]
 tempfile = "3"
-roxmltree = "0.21"
-jsonschema = { version = "0.66", default-features = false }

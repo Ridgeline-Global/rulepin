@@ -185,19 +185,6 @@ importers:
 
   .: {}
 
-  examples/anchor:
-    dependencies:
-      rulepin:
-        specifier: workspace:*
-        version: link:../../packages/node
-    devDependencies:
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
-
   packages/node:
     devDependencies:
       '@napi-rs/cli':

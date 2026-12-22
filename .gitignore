@@ -7,3 +7,4 @@ packages/node/binding.d.cts
 *.tgz
 *.tsbuildinfo
 .DS_Store
+/packages/node/cases.json
